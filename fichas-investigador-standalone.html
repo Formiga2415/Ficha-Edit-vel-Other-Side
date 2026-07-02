@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fichas de Investigador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cinzel+Decorative:wght@700&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0b08;
+    --bg2:#17130f;
+    --paper:#ece3c9;
+    --paper2:#e0d5b3;
+    --paper-edge:#c9bb8e;
+    --ink:#241c14;
+    --ink-soft:#4a4030;
+    --red:#7c2a2a;
+    --red-dark:#5a1c1c;
+    --gold:#a9822f;
+    --teal:#3d564d;
+    --line:#b9a97c;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, #2a2119 0%, transparent 60%),
+      radial-gradient(ellipse at 90% 110%, #1c1712 0%, transparent 55%),
+      var(--bg);
+    color:var(--paper);
+    font-family:'Crimson Pro', serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .eyebrow{
+    font-family:'Special Elite', monospace;
+    letter-spacing:.25em;
+    font-size:11px;
+    color:var(--gold);
+    text-transform:uppercase;
+  }
+  header.top{
+    padding:28px 20px 10px;
+    text-align:center;
+  }
+  header.top h1{
+    font-family:'Cinzel Decorative', serif;
+    font-size:clamp(26px,5vw,42px);
+    margin:6px 0 4px;
+    color:var(--paper);
+    text-shadow:0 2px 10px rgba(0,0,0,.6);
+    letter-spacing:.02em;
+  }
+  header.top p.sub{
+    font-family:'Special Elite', monospace;
+    font-size:12px;
+    color:#a89a7c;
+    margin:0;
+  }
+
+  /* Tabs */
+  .tabbar{
+    display:flex;
+    align-items:flex-end;
+    gap:4px;
+    max-width:980px;
+    margin:26px auto 0;
+    padding:0 16px;
+    overflow-x:auto;
+    scrollbar-width:thin;
+  }
+  .tab{
+    font-family:'Special Elite', monospace;
+    font-size:12.5px;
+    color:#cbb98c;
+    background:linear-gradient(#241d15,#1a1510);
+    border:1px solid #3a2f22;
+    border-bottom:none;
+    padding:9px 16px 8px;
+    border-radius:8px 8px 0 0;
+    white-space:nowrap;
+    cursor:pointer;
+    position:relative;
+    top:1px;
+    opacity:.7;
+    transition:opacity .15s, transform .15s;
+  }
+  .tab:hover{opacity:1;}
+  .tab.active{
+    background:var(--paper);
+    color:var(--ink);
+    opacity:1;
+    border-color:var(--paper-edge);
+    box-shadow:0 -4px 12px rgba(0,0,0,.35);
+    transform:translateY(-2px);
+  }
+  .tab .del{
+    margin-left:8px;
+    opacity:.5;
+    font-size:11px;
+  }
+  .tab .del:hover{opacity:1;color:var(--red);}
+  .tab.add{
+    color:var(--gold);
+    font-size:18px;
+    padding:6px 16px;
+    background:transparent;
+    border:1px dashed #4a3d2a;
+  }
+
+  .tabbar-row{
+    display:flex;
+    align-items:flex-end;
+    gap:12px;
+    max-width:980px;
+    margin:26px auto 0;
+    padding:0 16px;
+  }
+  .tabbar-row .tabbar{margin:0; flex:1; padding:0;}
+  .save-now-btn{
+    font-family:'Cinzel', serif;
+    font-size:12.5px;
+    letter-spacing:.06em;
+    background:linear-gradient(#8a3030,#5a1c1c);
+    color:#f3e6c8;
+    border:1px solid #3a1414;
+    padding:9px 16px;
+    border-radius:6px;
+    cursor:pointer;
+    white-space:nowrap;
+    box-shadow:0 3px 8px rgba(0,0,0,.4);
+    transition:transform .1s, box-shadow .1s;
+  }
+  .save-now-btn:hover{transform:translateY(-1px); box-shadow:0 5px 12px rgba(0,0,0,.5);}
+  .save-now-btn:active{transform:translateY(0);}
+  .save-now-btn.flash{background:linear-gradient(#3f6b4a,#274832);}
+
+  /* Sheet */
+  .sheet-wrap{
+    max-width:980px;
+    margin:0 auto;
+    padding:0 16px;
+  }
+  .sheet{
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.015) 0px, transparent 2px),
+      linear-gradient(160deg, var(--paper) 0%, var(--paper2) 100%);
+    border:1px solid var(--paper-edge);
+    border-radius:2px 2px 10px 10px;
+    box-shadow:0 20px 50px rgba(0,0,0,.5), 0 2px 0 var(--paper-edge) inset;
+    color:var(--ink);
+    padding:26px 22px 32px;
+    position:relative;
+    overflow:hidden;
+  }
+  .sheet::before{
+    content:"";
+    position:absolute; inset:10px;
+    border:1px solid rgba(124,42,42,.25);
+    pointer-events:none;
+  }
+  .stamp{
+    position:absolute;
+    top:18px; right:22px;
+    font-family:'Special Elite', monospace;
+    font-size:11px;
+    letter-spacing:.15em;
+    color:var(--red);
+    border:2px solid var(--red);
+    padding:5px 9px;
+    border-radius:4px;
+    transform:rotate(6deg);
+    opacity:.55;
+    pointer-events:none;
+    text-transform:uppercase;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:220px 1fr 1fr;
+    gap:22px;
+  }
+  @media (max-width:820px){
+    .grid{grid-template-columns:1fr;}
+  }
+
+  .section-title{
+    font-family:'Cinzel', serif;
+    font-size:13px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--red-dark);
+    border-bottom:1px solid var(--line);
+    padding-bottom:4px;
+    margin:0 0 12px;
+  }
+
+  .photo-box{
+    width:100%;
+    aspect-ratio:3/4;
+    background:#d9cca3;
+    border:3px solid var(--ink);
+    border-radius:2px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    cursor:pointer;
+    position:relative;
+    box-shadow:2px 2px 0 rgba(0,0,0,.15);
+  }
+  .photo-box img{width:100%;height:100%;object-fit:cover;}
+  .photo-box .hint{
+    font-family:'Special Elite',monospace;
+    font-size:11px;
+    color:#7a6c4f;
+    text-align:center;
+    padding:8px;
+  }
+  .photo-box .pin{
+    position:absolute; top:-6px; left:50%; transform:translateX(-50%);
+    width:12px;height:12px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #d94f4f, var(--red-dark));
+    box-shadow:0 2px 3px rgba(0,0,0,.5);
+  }
+
+  label{
+    display:block;
+    font-family:'Cinzel', serif;
+    font-size:10.5px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin-bottom:3px;
+  }
+  input[type=text], textarea, select{
+    width:100%;
+    font-family:'Crimson Pro', serif;
+    font-size:15px;
+    color:var(--ink);
+    background:rgba(255,255,255,.35);
+    border:none;
+    border-bottom:1.5px solid var(--ink-soft);
+    padding:5px 3px;
+    outline:none;
+    transition:background .15s, border-color .15s;
+  }
+  input[type=text]:focus, textarea:focus, select:focus{
+    background:rgba(255,255,255,.65);
+    border-color:var(--red);
+  }
+  textarea{resize:vertical; min-height:64px; line-height:1.45;}
+  .field{margin-bottom:12px;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+
+  /* stat dials */
+  .stats-row{display:flex; gap:10px; margin-bottom:16px;}
+  .dial{
+    flex:1;
+    text-align:center;
+    background:radial-gradient(circle at 50% 30%, #fff8e6, #e9dcb4 75%);
+    border:2px solid var(--ink);
+    border-radius:50%;
+    aspect-ratio:1/1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:4px;
+    box-shadow:inset 0 0 0 3px rgba(124,42,42,.15);
+  }
+  .dial input{
+    width:100%;
+    text-align:center;
+    font-family:'Cinzel',serif;
+    font-weight:700;
+    font-size:20px;
+    border:none;
+    background:transparent;
+    padding:0;
+  }
+  .dial .dlabel{
+    font-family:'Special Elite',monospace;
+    font-size:8.5px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+
+  .attr-grid{display:grid; grid-template-columns:1fr auto; gap:6px 10px; align-items:center;}
+  .attr-grid .aname{
+    font-family:'Cinzel',serif;
+    font-size:12.5px;
+    letter-spacing:.05em;
+    background:var(--ink);
+    color:var(--paper);
+    padding:6px 10px;
+    border-radius:3px;
+  }
+  .attr-grid input{
+    width:52px;
+    text-align:center;
+    background:#fff;
+    border:1.5px solid var(--ink);
+    border-bottom:1.5px solid var(--ink);
+    border-radius:3px;
+    font-family:'Cinzel',serif;
+    font-weight:600;
+  }
+
+  .peric-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  .peric-table td{
+    padding:3px 4px;
+    border-bottom:1px dotted var(--line);
+  }
+  .peric-table td.pname{font-family:'Crimson Pro',serif;}
+  .peric-table input{
+    width:38px;
+    text-align:center;
+    background:transparent;
+    border:none;
+    border-bottom:1px solid var(--ink-soft);
+    padding:2px;
+  }
+
+  .full{grid-column:1 / -1;}
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media (max-width:820px){.two-col{grid-template-columns:1fr;}}
+
+  .inv-row{display:grid; grid-template-columns:1fr 70px 32px; gap:8px; margin-bottom:6px; align-items:center;}
+  .inv-row input{padding:4px 3px;}
+  .inv-remove{
+    background:none;border:1px solid var(--red-dark); color:var(--red-dark);
+    border-radius:3px; cursor:pointer; font-size:14px; line-height:1; padding:5px 0;
+  }
+  .add-btn{
+    font-family:'Special Elite',monospace;
+    font-size:12px;
+    background:none;
+    border:1px dashed var(--ink-soft);
+    color:var(--ink-soft);
+    padding:6px 12px;
+    border-radius:4px;
+    cursor:pointer;
+    margin-top:2px;
+  }
+  .add-btn:hover{border-color:var(--red); color:var(--red);}
+
+  footer.status{
+    max-width:980px;
+    margin:14px auto 0;
+    padding:0 20px;
+    font-family:'Special Elite',monospace;
+    font-size:11px;
+    color:#8a7c5e;
+    text-align:right;
+  }
+  footer.status.saved{color:#7ba57b;}
+
+  .delete-char{
+    display:block;
+    margin:24px auto 0;
+    font-family:'Special Elite',monospace;
+    font-size:11px;
+    color:#8a5555;
+    background:none;
+    border:1px solid #5a2c2c;
+    padding:7px 16px;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  .delete-char:hover{background:#3a1c1c;color:#e8c8c8;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">Arquivo confidencial</div>
+  <h1>Fichas de Investigador</h1>
+  <p class="sub">toque em uma aba para abrir um dossiê — as edições são salvas sozinhas</p>
+</header>
+
+<div class="tabbar-row">
+  <div class="tabbar" id="tabbar"></div>
+  <button class="save-now-btn" id="saveNowBtn">💾 Salvar</button>
+</div>
+
+<div class="sheet-wrap">
+  <div class="sheet" id="sheet">
+    <div class="stamp">Dossiê</div>
+    <div class="grid">
+      <!-- LEFT: photo + identity -->
+      <div>
+        <div class="photo-box" id="photoBox">
+          <div class="pin"></div>
+          <div class="hint">toque para<br>adicionar foto</div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none">
+
+        <div class="field" style="margin-top:14px;">
+          <label>Nome</label>
+          <input type="text" id="f_nome" placeholder="Nome do investigador">
+        </div>
+        <div class="field">
+          <label>Classe</label>
+          <input type="text" id="f_classe">
+        </div>
+        <div class="field">
+          <label>Sub-classe</label>
+          <input type="text" id="f_subclasse">
+        </div>
+        <div class="field">
+          <label>Profissão</label>
+          <input type="text" id="f_profissao">
+        </div>
+      </div>
+
+      <!-- MIDDLE: recursos + atributos -->
+      <div>
+        <div class="section-title">Recursos</div>
+        <div class="stats-row">
+          <div class="dial"><input type="text" inputmode="numeric" id="f_vida"><span class="dlabel">Vida</span></div>
+          <div class="dial"><input type="text" inputmode="numeric" id="f_sanidade"><span class="dlabel">Sanidade</span></div>
+          <div class="dial"><input type="text" inputmode="numeric" id="f_pm"><span class="dlabel">PM</span></div>
+        </div>
+        <div class="row2" style="margin-bottom:18px;">
+          <div class="field"><label>Armadura</label><input type="text" inputmode="numeric" id="f_armadura"></div>
+          <div class="field"><label>Elo</label><input type="text" inputmode="numeric" id="f_elo"></div>
+        </div>
+
+        <div class="section-title">Atributos</div>
+        <div class="attr-grid" id="attrGrid"></div>
+      </div>
+
+      <!-- RIGHT: sub-pericias -->
+      <div>
+        <div class="section-title">Sub-perícias</div>
+        <div id="periciasList"></div>
+        <button class="add-btn" id="addPericiaBtn">+ adicionar perícia</button>
+      </div>
+
+      <!-- FULL WIDTH BLOCKS -->
+      <div class="full two-col">
+        <div>
+          <div class="section-title">Descrição</div>
+          <textarea id="f_descricao" style="min-height:110px;"></textarea>
+        </div>
+        <div>
+          <div class="section-title">História</div>
+          <textarea id="f_historia" style="min-height:110px;"></textarea>
+        </div>
+      </div>
+
+      <div class="full two-col">
+        <div>
+          <div class="section-title">Habilidades</div>
+          <textarea id="f_habilidades"></textarea>
+        </div>
+        <div>
+          <div class="section-title">Maldições</div>
+          <textarea id="f_maldicoes"></textarea>
+        </div>
+      </div>
+
+      <div class="full">
+        <div class="section-title">Ataques</div>
+        <textarea id="f_ataques" style="min-height:70px;"></textarea>
+      </div>
+
+      <div class="full">
+        <div class="section-title">Inventário</div>
+        <div id="invList"></div>
+        <button class="add-btn" id="addItemBtn">+ adicionar item</button>
+      </div>
+
+      <div class="full">
+        <button class="delete-char" id="deleteCharBtn">excluir este dossiê</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="status" id="statusBar">carregando…</footer>
+
+<script>
+(function(){
+  const ATTRS = [
+    ['forca','Força'], ['inteligencia','Inteligência'], ['intuicao','Intuição'],
+    ['velocidade','Velocidade'], ['reflexo','Reflexo'], ['inspiracao','Inspiração'],
+    ['constituicao','Constituição']
+  ];
+  const PERICIAS_PADRAO = [
+    'Agilidade','Armas de fogo','Argúcia','Atualidade','Ciência','Equilíbrio',
+    'Escutar','Furto','Furtividade','História','Investigação','Intimidação',
+    'Lábia','Luta','Medicina','Percepção','Pilotagem','Pontaria',
+    'Sexto sentido','Tecnologia'
+  ];
+
+  let index = [];      // [{id, nome}]
+  let currentId = null;
+  let current = null;  // full char object
+  let saveTimer = null;
+
+  const $ = id => document.getElementById(id);
+  const statusBar = $('statusBar');
+
+  function blankChar(nome){
+    const o = { id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
+      nome: nome || 'Novo investigador', classe:'', subclasse:'', profissao:'', foto:'',
+      vida:'', sanidade:'', pm:'', armadura:'', elo:'',
+      atributos:{}, pericias:[],
+      descricao:'', historia:'', habilidades:'', maldicoes:'', ataques:'',
+      inventario:[]
+    };
+    ATTRS.forEach(([k]) => o.atributos[k] = '');
+    PERICIAS_PADRAO.forEach(nome2 => o.pericias.push({nome: nome2, valor: ''}));
+    return o;
+  }
+
+  async function loadIndex(){
+    try{
+      const v = localStorage.getItem('chars-index');
+      index = v ? JSON.parse(v) : [];
+    }catch(e){ index = []; }
+  }
+  async function saveIndex(){
+    try{ localStorage.setItem('chars-index', JSON.stringify(index)); }
+    catch(e){ console.error('index save failed', e); }
+  }
+  async function loadChar(id){
+    try{
+      const v = localStorage.getItem('char:' + id);
+      return v ? JSON.parse(v) : null;
+    }catch(e){ return null; }
+  }
+  async function saveChar(){
+    if(!current) return;
+    statusBar.textContent = 'salvando…';
+    statusBar.classList.remove('saved');
+    try{
+      localStorage.setItem('char:' + current.id, JSON.stringify(current));
+      const idxEntry = index.find(c => c.id === current.id);
+      if(idxEntry) idxEntry.nome = current.nome || 'Sem nome';
+      await saveIndex();
+      statusBar.textContent = 'salvo ✓';
+      statusBar.classList.add('saved');
+      renderTabs();
+    }catch(e){
+      statusBar.textContent = 'erro ao salvar (armazenamento cheio?)';
+      console.error(e);
+    }
+  }
+  function queueSave(){
+    statusBar.textContent = 'editando…';
+    statusBar.classList.remove('saved');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveChar, 550);
+  }
+
+  function buildAttrGrid(){
+    const grid = $('attrGrid');
+    grid.innerHTML = '';
+    ATTRS.forEach(([key,label]) => {
+      const name = document.createElement('div');
+      name.className = 'aname';
+      name.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'text'; input.inputMode = 'numeric';
+      input.id = 'attr_' + key;
+      input.addEventListener('input', () => { current.atributos[key] = input.value; queueSave(); });
+      grid.appendChild(name);
+      grid.appendChild(input);
+    });
+  }
+  
+
+  function renderPericias(){
+    const list = $('periciasList');
+    list.innerHTML = '';
+    current.pericias.forEach((p, i) => {
+      const row = document.createElement('div');
+      row.className = 'inv-row';
+      const nameInp = document.createElement('input');
+      nameInp.type = 'text'; nameInp.placeholder = 'perícia'; nameInp.value = p.nome || '';
+      nameInp.addEventListener('input', () => { current.pericias[i].nome = nameInp.value; queueSave(); });
+      const valInp = document.createElement('input');
+      valInp.type = 'text'; valInp.inputMode = 'numeric'; valInp.placeholder = '0'; valInp.value = p.valor || '';
+      valInp.style.textAlign = 'center';
+      valInp.addEventListener('input', () => { current.pericias[i].valor = valInp.value; queueSave(); });
+      const rem = document.createElement('button');
+      rem.className = 'inv-remove'; rem.textContent = '✕';
+      rem.addEventListener('click', () => { current.pericias.splice(i,1); renderPericias(); queueSave(); });
+      row.appendChild(nameInp); row.appendChild(valInp); row.appendChild(rem);
+      list.appendChild(row);
+    });
+  }
+
+  function renderInventory(){
+    const list = $('invList');
+    list.innerHTML = '';
+    current.inventario.forEach((item, i) => {
+      const row = document.createElement('div');
+      row.className = 'inv-row';
+      const nameInp = document.createElement('input');
+      nameInp.type = 'text'; nameInp.placeholder = 'item'; nameInp.value = item.nome || '';
+      nameInp.addEventListener('input', () => { current.inventario[i].nome = nameInp.value; queueSave(); });
+      const pesoInp = document.createElement('input');
+      pesoInp.type = 'text'; pesoInp.placeholder = 'peso'; pesoInp.value = item.peso || '';
+      pesoInp.addEventListener('input', () => { current.inventario[i].peso = pesoInp.value; queueSave(); });
+      const rem = document.createElement('button');
+      rem.className = 'inv-remove'; rem.textContent = '✕';
+      rem.addEventListener('click', () => { current.inventario.splice(i,1); renderInventory(); queueSave(); });
+      row.appendChild(nameInp); row.appendChild(pesoInp); row.appendChild(rem);
+      list.appendChild(row);
+    });
+  }
+
+  function fillForm(){
+    $('f_nome').value = current.nome || '';
+    $('f_classe').value = current.classe || '';
+    $('f_subclasse').value = current.subclasse || '';
+    $('f_profissao').value = current.profissao || '';
+    $('f_vida').value = current.vida || '';
+    $('f_sanidade').value = current.sanidade || '';
+    $('f_pm').value = current.pm || '';
+    $('f_armadura').value = current.armadura || '';
+    $('f_elo').value = current.elo || '';
+    $('f_descricao').value = current.descricao || '';
+    $('f_historia').value = current.historia || '';
+    $('f_habilidades').value = current.habilidades || '';
+    $('f_maldicoes').value = current.maldicoes || '';
+    $('f_ataques').value = current.ataques || '';
+    ATTRS.forEach(([k]) => { $('attr_' + k).value = current.atributos[k] || ''; });
+    renderPericias();
+    const photoBox = $('photoBox');
+    if(current.foto){
+      photoBox.innerHTML = '<img src="' + current.foto + '">';
+    } else {
+      photoBox.innerHTML = '<div class="pin"></div><div class="hint">toque para<br>adicionar foto</div>';
+    }
+    renderInventory();
+  }
+
+  function bindSimpleFields(){
+    const map = {
+      f_nome:'nome', f_classe:'classe', f_subclasse:'subclasse', f_profissao:'profissao',
+      f_vida:'vida', f_sanidade:'sanidade', f_pm:'pm', f_armadura:'armadura', f_elo:'elo',
+      f_descricao:'descricao', f_historia:'historia', f_habilidades:'habilidades',
+      f_maldicoes:'maldicoes', f_ataques:'ataques'
+    };
+    Object.entries(map).forEach(([elId, key]) => {
+      $(elId).addEventListener('input', () => { current[key] = $(elId).value; queueSave(); });
+    });
+  }
+
+  $('addItemBtn').addEventListener('click', () => {
+    current.inventario.push({nome:'', peso:''});
+    renderInventory();
+    queueSave();
+  });
+
+  $('addPericiaBtn').addEventListener('click', () => {
+    current.pericias.push({nome:'', valor:''});
+    renderPericias();
+    queueSave();
+  });
+
+  $('saveNowBtn').addEventListener('click', async () => {
+    clearTimeout(saveTimer);
+    await saveChar();
+    const btn = $('saveNowBtn');
+    btn.classList.add('flash');
+    btn.textContent = '✓ Salvo';
+    setTimeout(() => { btn.classList.remove('flash'); btn.textContent = '💾 Salvar'; }, 1200);
+  });
+
+  $('photoBox').addEventListener('click', () => $('photoInput').click());
+  $('photoInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 360;
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        current.foto = canvas.toDataURL('image/jpeg', 0.82);
+        fillForm();
+        queueSave();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $('deleteCharBtn').addEventListener('click', async () => {
+    if(index.length <= 1){
+      alert('Você precisa manter ao menos um dossiê.');
+      return;
+    }
+    if(!confirm('Excluir "' + (current.nome || 'este dossiê') + '" permanentemente?')) return;
+    try{ localStorage.removeItem('char:' + current.id); }catch(e){}
+    index = index.filter(c => c.id !== current.id);
+    await saveIndex();
+    await openChar(index[0].id);
+    renderTabs();
+  });
+
+  function renderTabs(){
+    const bar = $('tabbar');
+    bar.innerHTML = '';
+    index.forEach(c => {
+      const tab = document.createElement('div');
+      tab.className = 'tab' + (c.id === currentId ? ' active' : '');
+      tab.innerHTML = (c.nome || 'Sem nome');
+      tab.addEventListener('click', () => openChar(c.id));
+      bar.appendChild(tab);
+    });
+    const addTab = document.createElement('div');
+    addTab.className = 'tab add';
+    addTab.textContent = '+';
+    addTab.title = 'novo dossiê';
+    addTab.addEventListener('click', createChar);
+    bar.appendChild(addTab);
+  }
+
+  async function openChar(id){
+    currentId = id;
+    let c = await loadChar(id);
+    if(!c) c = blankChar('Personagem ' + (index.findIndex(x=>x.id===id)+1));
+    current = c;
+    fillForm();
+    renderTabs();
+    statusBar.textContent = 'aberto';
+    statusBar.classList.remove('saved');
+  }
+
+  async function createChar(){
+    const n = index.length + 1;
+    const c = blankChar('Personagem ' + n);
+    index.push({id: c.id, nome: c.nome});
+    current = c;
+    currentId = c.id;
+    await saveIndex();
+    await saveChar();
+    fillForm();
+    renderTabs();
+  }
+
+  async function init(){
+    buildAttrGrid();
+    bindSimpleFields();
+    await loadIndex();
+    if(index.length === 0){
+      await createChar();
+    } else {
+      await openChar(index[0].id);
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
